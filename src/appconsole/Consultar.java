@@ -1,3 +1,8 @@
+/**********************************
+ * IFPB - Curso Superior de Tec. em Sist. para Internet
+ * Persistência de Objetos
+ **********************************/
+
 package appconsole;
 
 import java.util.List;
@@ -9,53 +14,55 @@ import modelo.Pessoa;
 import util.Util;
 
 public class Consultar {
-    // 1) Quais as mensagens contendo o texto X
-    private static void consultarMensagensPorTexto(EntityManager manager, String texto) {
-        System.out.println("\n--- Mensagens contendo o texto \"" + texto + "\" ---");
+	private EntityManager manager;
 
-        TypedQuery<Mensagem> q = manager.createQuery(
-                "select m from Mensagem m where m.texto like :t", Mensagem.class);
-        q.setParameter("t", "%" + texto + "%");
-        List<Mensagem> resultado = q.getResultList();
-        for (Mensagem mensagem : resultado) {
-            System.out.println(mensagem);
-        }
-    }
+	public Consultar() {
+		try {
+			Util.conectar();
+			manager = Util.getManager();
 
-    // 2) Quais as mensagens da pessoa X no grupo X
-    private static void consultarMensagensPorPessoaEGrupo(EntityManager manager, String nomePessoa, String nomeGrupo) {
-        System.out.println("\n--- Mensagens de \"" + nomePessoa + "\" no grupo \"" + nomeGrupo + "\" ---");
+			TypedQuery<Mensagem> query1;
+			TypedQuery<Pessoa> query2;
+			List<Mensagem> mensagens;
+			List<Pessoa> pessoas;
+			String jpql;
 
-        TypedQuery<Mensagem> q = manager.createQuery(
-                "select m from Mensagem m where m.pessoa.nome = :p and m.grupo.nome = :g", Mensagem.class);
-        q.setParameter("p", nomePessoa);
-        q.setParameter("g", nomeGrupo);
-        List<Mensagem> resultado = q.getResultList();
-        for (Mensagem mensagem : resultado) {
-            System.out.println(mensagem + " | Autor: " + mensagem.getPessoa().getNome() + " | Grupo: " + mensagem.getGrupo().getNome());
-        }
-    }
+			System.out.println("\n--mensagens contendo o texto JPA ");
+			jpql = "select m from Mensagem m where m.texto like :t";
+			query1 = manager.createQuery(jpql, Mensagem.class);
+			query1.setParameter("t", "%JPA%");
+			mensagens = query1.getResultList();
+			for (Mensagem m : mensagens)
+				System.out.println(m);
 
-    // 3) Quais as pessoas com N grupos
-    private static void consultarPessoasComNGrupos(EntityManager manager, int n) {
-        System.out.println("\n--- Pessoas que participam de " + n + " grupo(s) ---");
+			System.out.println("\n--mensagens da pessoa Ana Souza no grupo Turma POB ");
+			jpql = "select m from Mensagem m where m.pessoa.nome = :p and m.grupo.nome = :g";
+			query1 = manager.createQuery(jpql, Mensagem.class);
+			query1.setParameter("p", "Ana Souza");
+			query1.setParameter("g", "Turma POB");
+			mensagens = query1.getResultList();
+			for (Mensagem m : mensagens)
+				System.out.println(m);
 
-        TypedQuery<Pessoa> q = manager.createQuery(
-                "select p from Pessoa p where size(p.grupos) = :n", Pessoa.class);
-        q.setParameter("n", n);
-        List<Pessoa> resultado = q.getResultList();
-        for (Pessoa pessoa : resultado) {
-            System.out.println(pessoa);
-        }
-    }
+			System.out.println("\n--pessoas que participam de 2 grupos ");
+			jpql = "select p from Pessoa p where size(p.grupos) = :n";
+			query2 = manager.createQuery(jpql, Pessoa.class);
+			query2.setParameter("n", 2);
+			pessoas = query2.getResultList();
+			for (Pessoa p : pessoas)
+				System.out.println(p);
 
-    public static void main(String[] args) {
-        Util.conectar();
-        EntityManager manager = Util.getManager();
-        consultarMensagensPorTexto(manager, "JPA");
-        consultarMensagensPorPessoaEGrupo(manager, "Ana Souza", "Turma POB");
-        consultarPessoasComNGrupos(manager, 2);
+		} catch (Exception e) {
+			System.out.println("excecao=" + e.getMessage());
+		}
+		Util.desconectar();
+		System.out.println("\nfim da aplicacao");
+	}
 
-        Util.desconectar();
-    }
+	// =================================================
+	public static void main(String[] args) {
+		new Consultar();
+	}
+	// =================================================
+
 }

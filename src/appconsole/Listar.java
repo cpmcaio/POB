@@ -1,3 +1,8 @@
+/**********************************
+ * IFPB - Curso Superior de Tec. em Sist. para Internet
+ * Persistência de Objetos
+ **********************************/
+
 package appconsole;
 
 import java.util.List;
@@ -10,33 +15,48 @@ import modelo.Pessoa;
 import util.Util;
 
 public class Listar {
-	public static void main(String[] args) {
-		Util.conectar();
-		EntityManager manager = Util.getManager();
+	private EntityManager manager;
 
-		System.out.println("--- PESSOAS ---");
-		TypedQuery<Pessoa> query1 = manager.createQuery("select p from Pessoa p order by p.id", Pessoa.class);
-		List<Pessoa> pessoas = query1.getResultList();
-		for (Pessoa pessoa : pessoas) {
-			System.out.println(pessoa);
-			System.out.println("  grupos: " + pessoa.getGrupos());
-			System.out.println("  mensagens: " + pessoa.getMensagens());
-		}
+	public Listar() {
+		try {
+			Util.conectar();
+			manager = Util.getManager();
 
-		System.out.println("\n--- GRUPOS ---");
-		TypedQuery<Grupo> query2 = manager.createQuery("select g from Grupo g order by g.id", Grupo.class);
-		List<Grupo> grupos = query2.getResultList();
-		for (Grupo grupo : grupos) {
-			System.out.println(grupo);
-			System.out.println("  membros: " + grupo.getPessoas());
-		}
+			System.out.println("\nlistagem de pessoas:");
+			TypedQuery<Pessoa> query1 = manager.createQuery("select p from Pessoa p order by p.id", Pessoa.class);
+			List<Pessoa> resultados1 = query1.getResultList();
+			for (Pessoa p : resultados1) {
+				System.out.println(p);
+				System.out.println("  grupos: " + p.getGrupos());
+				System.out.println("  mensagens: " + p.getMensagens());
+			}
 
-		System.out.println("\n--- MENSAGENS ---");
-		TypedQuery<Mensagem> query3 = manager.createQuery("select m from Mensagem m order by m.id", Mensagem.class);
-		List<Mensagem> mensagens = query3.getResultList();
-		for (Mensagem mensagem : mensagens) {
-			System.out.println(mensagem);
+			System.out.println("\nlistagem de grupos:");
+			TypedQuery<Grupo> query2 = manager.createQuery("select g from Grupo g order by g.id", Grupo.class);
+			List<Grupo> resultados2 = query2.getResultList();
+			for (Grupo g : resultados2) {
+				System.out.println(g);
+				System.out.println("  membros: " + g.getPessoas());
+			}
+
+			System.out.println("\nlistagem de mensagens:");
+			TypedQuery<Mensagem> query3 = manager.createQuery("select m from Mensagem m order by m.id", Mensagem.class);
+			List<Mensagem> resultados3 = query3.getResultList();
+			for (Mensagem m : resultados3) {
+				System.out.println(m);
+			}
+
+		} catch (Exception e) {
+			System.out.println("excecao=" + e.getMessage());
 		}
 		Util.desconectar();
+		System.out.println("\nfim da aplicacao");
 	}
+
+	// =================================================
+	public static void main(String[] args) {
+		new Listar();
+	}
+	// =================================================
+
 }

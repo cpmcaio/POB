@@ -62,6 +62,15 @@ public class Grupo {
             pessoa.removerGrupo(this);
         }
     }
+
+    public Pessoa localizarPessoa(String nome) {
+        for (Pessoa p : pessoas) {
+            if (p.getNome().equals(nome))
+                return p;
+        }
+        return null;
+    }
+
     public void adicionarMensagem(Mensagem mensagem) {
         if (!mensagens.contains(mensagem)) {
             mensagens.add(mensagem);
