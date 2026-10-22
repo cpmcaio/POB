@@ -1,1 +1,4 @@
 /exemplos
+/target/
+/bin/
+log4j2.log

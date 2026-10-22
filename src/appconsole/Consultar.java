@@ -2,65 +2,60 @@ package appconsole;
 
 import java.util.List;
 
-import com.db4o.ObjectContainer;
-import com.db4o.query.Predicate;
-import com.db4o.query.Query;
-
-import Util.Util;
+import jakarta.persistence.EntityManager;
+import jakarta.persistence.TypedQuery;
 import modelo.Mensagem;
 import modelo.Pessoa;
+import util.Util;
 
 public class Consultar {
     // 1) Quais as mensagens contendo o texto X
-    private static void consultarMensagensPorTexto(ObjectContainer manager, String texto) {
+    private static void consultarMensagensPorTexto(EntityManager manager, String texto) {
         System.out.println("\n--- Mensagens contendo o texto \"" + texto + "\" ---");
 
-        Query consulta = manager.query();
-        consulta.constrain(Mensagem.class);
-        consulta.descend("texto").constrain(texto).contains();
-
-        List<Mensagem> resultado = consulta.execute();
+        TypedQuery<Mensagem> q = manager.createQuery(
+                "select m from Mensagem m where m.texto like :t", Mensagem.class);
+        q.setParameter("t", "%" + texto + "%");
+        List<Mensagem> resultado = q.getResultList();
         for (Mensagem mensagem : resultado) {
             System.out.println(mensagem);
         }
     }
 
     // 2) Quais as mensagens da pessoa X no grupo X
-    private static void consultarMensagensPorPessoaEGrupo(ObjectContainer manager, String nomePessoa, String nomeGrupo) {
+    private static void consultarMensagensPorPessoaEGrupo(EntityManager manager, String nomePessoa, String nomeGrupo) {
         System.out.println("\n--- Mensagens de \"" + nomePessoa + "\" no grupo \"" + nomeGrupo + "\" ---");
 
-        Query consulta = manager.query();
-        consulta.constrain(Mensagem.class);
-        consulta.descend("pessoa").descend("nome").constrain(nomePessoa);
-        consulta.descend("grupo").descend("nome").constrain(nomeGrupo);
-
-        List<Mensagem> resultado = consulta.execute();
+        TypedQuery<Mensagem> q = manager.createQuery(
+                "select m from Mensagem m where m.pessoa.nome = :p and m.grupo.nome = :g", Mensagem.class);
+        q.setParameter("p", nomePessoa);
+        q.setParameter("g", nomeGrupo);
+        List<Mensagem> resultado = q.getResultList();
         for (Mensagem mensagem : resultado) {
             System.out.println(mensagem + " | Autor: " + mensagem.getPessoa().getNome() + " | Grupo: " + mensagem.getGrupo().getNome());
         }
     }
 
     // 3) Quais as pessoas com N grupos
-    private static void consultarPessoasComNGrupos(ObjectContainer manager, final int n) {
+    private static void consultarPessoasComNGrupos(EntityManager manager, int n) {
         System.out.println("\n--- Pessoas que participam de " + n + " grupo(s) ---");
 
-        List<Pessoa> resultado = manager.query(new Predicate<Pessoa>() {
-            public boolean match(Pessoa pessoa) {
-                return pessoa.getGrupos().size() == n;
-            }
-        });
+        TypedQuery<Pessoa> q = manager.createQuery(
+                "select p from Pessoa p where size(p.grupos) = :n", Pessoa.class);
+        q.setParameter("n", n);
+        List<Pessoa> resultado = q.getResultList();
         for (Pessoa pessoa : resultado) {
             System.out.println(pessoa);
         }
     }
+
     public static void main(String[] args) {
         Util.conectar();
-        ObjectContainer manager = Util.getManager();
-        consultarMensagensPorTexto(manager, "db4o");
+        EntityManager manager = Util.getManager();
+        consultarMensagensPorTexto(manager, "JPA");
         consultarMensagensPorPessoaEGrupo(manager, "Ana Souza", "Turma POB");
         consultarPessoasComNGrupos(manager, 2);
-        
+
         Util.desconectar();
     }
 }
-    

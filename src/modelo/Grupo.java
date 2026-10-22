@@ -2,26 +2,36 @@ package modelo;
 import java.util.List;
 import java.util.ArrayList;
 
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToMany;
+import jakarta.persistence.OneToMany;
+
+@Entity
 public class Grupo {
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
 	private String nome;
+
+	@ManyToMany(mappedBy = "grupos", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
 	private List<Pessoa> pessoas = new ArrayList<Pessoa>();
+
+	@OneToMany(mappedBy = "grupo", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
 	private List<Mensagem> mensagens = new ArrayList<Mensagem>();
 
 	public Grupo() {
 	}
 
-	public Grupo(int id, String nome) {
-		this.id = id;
+	public Grupo(String nome) {
 		this.nome = nome;
 	}
 
 	public int getId(){
 		return id;
-	}
-
-	public void setId(int id) {
-		this.id = id;
 	}
 
 	public String getNome() {

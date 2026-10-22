@@ -1,17 +1,29 @@
 package modelo;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.ManyToOne;
+
+@Entity
 public class Mensagem {
+	@Id
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
 	private String datahora;
 	private String texto;
+
+	@ManyToOne
 	private Pessoa pessoa;
+
+	@ManyToOne
 	private Grupo grupo;
 
 	public Mensagem() {
 	}
 
-	public Mensagem(int id, String datahora, String texto, Pessoa pessoa, Grupo grupo) {
-        this.id = id;
+	public Mensagem(String datahora, String texto, Pessoa pessoa, Grupo grupo) {
         this.datahora = datahora;
         this.texto = texto;
         setPessoa(pessoa);
@@ -20,10 +32,6 @@ public class Mensagem {
 
 	public int getId() {
     	return id;
-    }
-
-    public void setId(int id) {
-        this.id = id;
     }
 
     public String getDataHora() {
