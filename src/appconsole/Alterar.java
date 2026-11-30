@@ -48,8 +48,6 @@ public class Alterar {
 			// desrelacionar pessoa e grupo
 			turma.removerPessoa(bruno);
 			bruno.removerGrupo(turma);
-			//manager.merge(turma);		//update automatico
-			//manager.merge(bruno);		//update automatico
 			manager.getTransaction().commit();
 
 			System.out.println("\napos desrelacionar pessoa e grupo");

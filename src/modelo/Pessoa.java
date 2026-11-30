@@ -4,13 +4,17 @@ import java.util.List;
 
 import jakarta.persistence.CascadeType;
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinTable;
 import jakarta.persistence.ManyToMany;
 import jakarta.persistence.OneToMany;
+import jakarta.persistence.Table;
 
 @Entity
+@Table(name = "pessoa20242370033_20242370010")
 public class Pessoa {
 
     @Id
@@ -18,11 +22,12 @@ public class Pessoa {
     private int id;
     private String nome;
 
-    // lado dono do relacionamento N:N (gera a tabela pessoa_grupo)
-    @ManyToMany(cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    //  relacionamento N:N (gera a tabela pessoa_grupo)
+    @ManyToMany(fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @JoinTable(name = "pessoa_grupo20242370033_20242370010")
     private List<Grupo> grupos = new ArrayList<>();
 
-    @OneToMany(mappedBy = "pessoa", cascade = {CascadeType.PERSIST, CascadeType.MERGE})
+    @OneToMany(mappedBy = "pessoa", fetch = FetchType.LAZY, cascade = {CascadeType.PERSIST, CascadeType.MERGE})
     private List<Mensagem> mensagens = new ArrayList<>();
 
     public Pessoa() {

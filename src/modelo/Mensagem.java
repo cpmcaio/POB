@@ -1,30 +1,35 @@
 package modelo;
 
+import java.time.LocalDate;
+
 import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.ManyToOne;
+import jakarta.persistence.Table;
 
 @Entity
+@Table(name = "mensagem20242370033_20242370010")
 public class Mensagem {
 	@Id
 	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private int id;
-	private String datahora;
+	private LocalDate data;
 	private String texto;
 
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	private Pessoa pessoa;
 
-	@ManyToOne
+	@ManyToOne(fetch = FetchType.LAZY)
 	private Grupo grupo;
 
 	public Mensagem() {
 	}
 
-	public Mensagem(String datahora, String texto, Pessoa pessoa, Grupo grupo) {
-        this.datahora = datahora;
+	public Mensagem(LocalDate data, String texto, Pessoa pessoa, Grupo grupo) {
+        this.data = data;
         this.texto = texto;
         setPessoa(pessoa);
         setGrupo(grupo);
@@ -34,12 +39,12 @@ public class Mensagem {
     	return id;
     }
 
-    public String getDataHora() {
-    	return datahora;
+    public LocalDate getData() {
+    	return data;
     }
 
-    public void setDataHora(String datahora) {
-    	this.datahora = datahora;
+    public void setData(LocalDate data) {
+    	this.data = data;
     }
 
     public String getTexto() {
@@ -80,7 +85,7 @@ public class Mensagem {
 
     @Override
     public String toString() {
-        return "Mensagem [id=" + id + ", datahora=" + datahora + ", texto=" + texto +
+        return "Mensagem [id=" + id + ", data=" + data + ", texto=" + texto +
                 ", pessoa=" + (pessoa != null ? pessoa.getNome() : "null") +
                 ", grupo=" + (grupo != null ? grupo.getNome() : "null") + "]";
     }

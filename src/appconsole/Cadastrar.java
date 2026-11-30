@@ -5,6 +5,8 @@
 
 package appconsole;
 
+import java.time.LocalDate;
+
 import jakarta.persistence.EntityManager;
 import modelo.Grupo;
 import modelo.Mensagem;
@@ -31,8 +33,8 @@ public class Cadastrar {
 			turma.adicionarPessoa(bruno);
 			ana.adicionarGrupo(turma);
 			bruno.adicionarGrupo(turma);
-			new Mensagem("09/09/2026 10:00", "Bom dia turma, aula comeca as 10h", ana, turma);
-			new Mensagem("09/09/2026 10:05", "Cheguei!", bruno, turma);
+			new Mensagem(LocalDate.of(2026, 9, 9), "Bom dia turma, aula comeca as 10h", ana, turma);
+			new Mensagem(LocalDate.of(2026, 9, 9), "Cheguei!", bruno, turma);
 			manager.persist(turma);
 			manager.getTransaction().commit();
 
@@ -43,8 +45,8 @@ public class Cadastrar {
 			projeto.adicionarPessoa(carla);
 			ana.adicionarGrupo(projeto);
 			carla.adicionarGrupo(projeto);
-			new Mensagem("09/09/2026 14:00", "Vamos revisar o uso do JPA no projeto final", ana, projeto);
-			new Mensagem("09/09/2026 14:10", "Combinado, foco no JPA", carla, projeto);
+			new Mensagem(LocalDate.of(2026, 9, 9), "Vamos revisar o uso do JPA no projeto final", ana, projeto);
+			new Mensagem(LocalDate.of(2026, 9, 9), "Combinado, foco no JPA", carla, projeto);
 			manager.persist(projeto);
 			manager.getTransaction().commit();
 
